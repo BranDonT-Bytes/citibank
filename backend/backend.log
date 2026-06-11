@@ -1,0 +1,239 @@
+nohup: ignoring input
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+
+2026-06-11T00:11:45.285-04:00  INFO 200588 --- [           main] c.c.CitibankProjectApplication           : Starting CitibankProjectApplication v1.0.0 using Java 17.0.19 with PID 200588 (/home/e52471db/citibankproject/backend/target/citibankproject-1.0.0.jar started by e52471db in /home/e52471db/citibankproject/backend)
+2026-06-11T00:11:45.298-04:00  INFO 200588 --- [           main] c.c.CitibankProjectApplication           : No active profile set, falling back to 1 default profile: "default"
+2026-06-11T00:11:46.985-04:00  INFO 200588 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-06-11T00:11:47.114-04:00  INFO 200588 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 118 ms. Found 5 JPA repository interfaces.
+2026-06-11T00:11:48.129-04:00  INFO 200588 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-06-11T00:11:48.145-04:00  INFO 200588 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-06-11T00:11:48.146-04:00  INFO 200588 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-06-11T00:11:48.244-04:00  INFO 200588 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-06-11T00:11:48.248-04:00  INFO 200588 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2766 ms
+2026-06-11T00:11:48.519-04:00  INFO 200588 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-06-11T00:11:49.075-04:00  INFO 200588 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@e700eba
+2026-06-11T00:11:49.077-04:00  INFO 200588 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-06-11T00:11:49.263-04:00  INFO 200588 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-06-11T00:11:49.407-04:00  INFO 200588 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-06-11T00:11:49.505-04:00  INFO 200588 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-06-11T00:11:50.052-04:00  INFO 200588 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-06-11T00:11:51.572-04:00  INFO 200588 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+Hibernate: 
+    alter table if exists deliverable 
+       drop constraint if exists FKdub4epwbgy63jh2b72x3w6hrc
+2026-06-11T00:11:51.598-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-06-11T00:11:51.598-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : relation "deliverable" does not exist, skipping
+Hibernate: 
+    alter table if exists deliverable 
+       drop constraint if exists FKrexwpmbblx397fd05mty71klm
+2026-06-11T00:11:51.600-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-06-11T00:11:51.600-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : relation "deliverable" does not exist, skipping
+Hibernate: 
+    alter table if exists deliverable_dependency 
+       drop constraint if exists FKlovjb9sen811i9qb92mvjsc53
+2026-06-11T00:11:51.602-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-06-11T00:11:51.602-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : relation "deliverable_dependency" does not exist, skipping
+Hibernate: 
+    alter table if exists deliverable_dependency 
+       drop constraint if exists FKgh5o8cai9lfeledq7t6csqx1u
+2026-06-11T00:11:51.607-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-06-11T00:11:51.608-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : relation "deliverable_dependency" does not exist, skipping
+Hibernate: 
+    alter table if exists project 
+       drop constraint if exists FKmc41im0glyrn8n6u6yfyuy38s
+2026-06-11T00:11:51.608-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-06-11T00:11:51.608-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : relation "project" does not exist, skipping
+Hibernate: 
+    drop table if exists deliverable cascade
+2026-06-11T00:11:51.610-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-06-11T00:11:51.614-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : table "deliverable" does not exist, skipping
+Hibernate: 
+    drop table if exists deliverable_dependency cascade
+2026-06-11T00:11:51.615-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-06-11T00:11:51.615-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : table "deliverable_dependency" does not exist, skipping
+Hibernate: 
+    drop table if exists engineer cascade
+2026-06-11T00:11:51.616-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-06-11T00:11:51.617-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : table "engineer" does not exist, skipping
+Hibernate: 
+    drop table if exists manager cascade
+2026-06-11T00:11:51.618-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-06-11T00:11:51.618-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : table "manager" does not exist, skipping
+Hibernate: 
+    drop table if exists project cascade
+2026-06-11T00:11:51.619-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-06-11T00:11:51.620-04:00  WARN 200588 --- [           main] o.h.engine.jdbc.spi.SqlExceptionHelper   : table "project" does not exist, skipping
+Hibernate: 
+    create table deliverable (
+        budget float(53),
+        completed boolean,
+        cost float(53),
+        engineer_id bigint,
+        id bigserial not null,
+        project_id bigint,
+        description varchar(255),
+        title varchar(255),
+        primary key (id)
+    )
+Hibernate: 
+    create table deliverable_dependency (
+        deliverable_id bigint,
+        depends_on_id bigint,
+        id bigserial not null,
+        primary key (id)
+    )
+Hibernate: 
+    create table engineer (
+        capacity integer,
+        id bigserial not null,
+        name varchar(255),
+        primary key (id)
+    )
+Hibernate: 
+    create table manager (
+        max_projects integer,
+        id bigserial not null,
+        name varchar(255),
+        primary key (id)
+    )
+Hibernate: 
+    create table project (
+        actual_hours integer,
+        budget float(53),
+        estimated_hours integer,
+        id bigserial not null,
+        manager_id bigint,
+        description varchar(255),
+        end_date varchar(255),
+        name varchar(255),
+        priority varchar(255),
+        rag_status varchar(255),
+        start_date varchar(255),
+        primary key (id)
+    )
+Hibernate: 
+    alter table if exists deliverable 
+       add constraint FKdub4epwbgy63jh2b72x3w6hrc 
+       foreign key (engineer_id) 
+       references engineer
+Hibernate: 
+    alter table if exists deliverable 
+       add constraint FKrexwpmbblx397fd05mty71klm 
+       foreign key (project_id) 
+       references project
+Hibernate: 
+    alter table if exists deliverable_dependency 
+       add constraint FKlovjb9sen811i9qb92mvjsc53 
+       foreign key (deliverable_id) 
+       references deliverable
+Hibernate: 
+    alter table if exists deliverable_dependency 
+       add constraint FKgh5o8cai9lfeledq7t6csqx1u 
+       foreign key (depends_on_id) 
+       references deliverable
+Hibernate: 
+    alter table if exists project 
+       add constraint FKmc41im0glyrn8n6u6yfyuy38s 
+       foreign key (manager_id) 
+       references manager
+2026-06-11T00:11:51.676-04:00  INFO 200588 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-06-11T00:11:52.466-04:00  WARN 200588 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-06-11T00:11:53.269-04:00  INFO 200588 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path ''
+2026-06-11T00:11:53.308-04:00  INFO 200588 --- [           main] c.c.CitibankProjectApplication           : Started CitibankProjectApplication in 8.952 seconds (process running for 10.639)
+2026-06-11T00:12:38.137-04:00  INFO 200588 --- [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-06-11T00:12:38.137-04:00  INFO 200588 --- [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-06-11T00:12:38.139-04:00  INFO 200588 --- [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+Hibernate: 
+    select
+        d1_0.id,
+        d1_0.budget,
+        d1_0.completed,
+        d1_0.cost,
+        d1_0.description,
+        d1_0.engineer_id,
+        d1_0.project_id,
+        d1_0.title 
+    from
+        deliverable d1_0
+Hibernate: 
+    select
+        e1_0.id,
+        e1_0.capacity,
+        e1_0.name 
+    from
+        engineer e1_0 
+    where
+        e1_0.id=?
+Hibernate: 
+    select
+        p1_0.id,
+        p1_0.actual_hours,
+        p1_0.budget,
+        p1_0.description,
+        p1_0.end_date,
+        p1_0.estimated_hours,
+        m1_0.id,
+        m1_0.max_projects,
+        m1_0.name,
+        p1_0.name,
+        p1_0.priority,
+        p1_0.rag_status,
+        p1_0.start_date 
+    from
+        project p1_0 
+    left join
+        manager m1_0 
+            on m1_0.id=p1_0.manager_id 
+    where
+        p1_0.id=?
+Hibernate: 
+    select
+        dd1_0.id,
+        dd1_0.deliverable_id,
+        dd1_0.depends_on_id 
+    from
+        deliverable_dependency dd1_0
+Hibernate: 
+    select
+        d1_0.id,
+        d1_0.budget,
+        d1_0.completed,
+        d1_0.cost,
+        d1_0.description,
+        e1_0.id,
+        e1_0.capacity,
+        e1_0.name,
+        p1_0.id,
+        p1_0.actual_hours,
+        p1_0.budget,
+        p1_0.description,
+        p1_0.end_date,
+        p1_0.estimated_hours,
+        m1_0.id,
+        m1_0.max_projects,
+        m1_0.name,
+        p1_0.name,
+        p1_0.priority,
+        p1_0.rag_status,
+        p1_0.start_date,
+        d1_0.title 
+    from
+        deliverable d1_0 
+    left join
+        engineer e1_0 
+            on e1_0.id=d1_0.engineer_id 
+    left join
+        project p1_0 
+            on p1_0.id=d1_0.project_id 
+    left join
+        manager m1_0 
+            on m1_0.id=p1_0.manager_id 
+    where
+        d1_0.id=?
