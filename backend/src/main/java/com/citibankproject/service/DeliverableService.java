@@ -2,12 +2,13 @@ package com.citibankproject.service;
 
 import com.citibankproject.dto.DeliverableRequest;
 import com.citibankproject.model.Deliverable;
+import com.citibankproject.model.DeliverableDependency;
 import com.citibankproject.model.Engineer;
 import com.citibankproject.model.Project;
+import com.citibankproject.repository.DeliverableDependencyRepository;
 import com.citibankproject.repository.DeliverableRepository;
 import com.citibankproject.repository.EngineerRepository;
 import com.citibankproject.repository.ProjectRepository;
-import com.citibankproject.repository.DeliverableDependencyRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -57,31 +58,49 @@ public class DeliverableService {
                     .orElseThrow(() -> new RuntimeException("Engineer not found"));
         }
 
-        Deliverable d = new Deliverable();
-        d.setTitle(request.getTitle());
-        d.setDescription(request.getDescription());
-        d.setBudget(request.getBudget());
-        d.setCost(request.getCost());
-        d.setCompleted(false);
-        d.setProject(project);
-        d.setEngineer(engineer);
+        Deliverable deliverable = new Deliverable();
 
-        Deliverable saved = deliverableRepository.save(d);
+        deliverable.setTitle(request.getTitle());
+        deliverable.setDescription(request.getDescription());
+        deliverable.setBudget(request.getBudget());
+        deliverable.setCost(request.getCost());
 
-        // handle optional dependencies if provided
-        if (request.getDependsOnIds() != null && !request.getDependsOnIds().isEmpty()) {
-            for (Long depId : request.getDependsOnIds()) {
-                Deliverable dependsOn = deliverableRepository.findById(depId)
-                        .orElseThrow(() -> new RuntimeException("Dependency deliverable not found"));
+        deliverable.setRagStatus(
+                request.getRagStatus() != null
+                        ? request.getRagStatus()
+                        : "GREEN"
+        );
 
-                com.citibankproject.model.DeliverableDependency dependency = new com.citibankproject.model.DeliverableDependency();
+        deliverable.setDueDate(request.getDueDate());
+
+        deliverable.setCompleted(false);
+
+        deliverable.setEngineer(engineer);
+
+        deliverable.setProject(project);
+
+        Deliverable saved = deliverableRepository.save(deliverable);
+
+        if (request.getDependsOnIds() != null) {
+
+            for (Long dependencyId : request.getDependsOnIds()) {
+
+                Deliverable dependsOn =
+                        deliverableRepository.findById(dependencyId)
+                                .orElseThrow(() ->
+                                        new RuntimeException(
+                                                "Dependency deliverable not found: "
+                                                        + dependencyId
+                                        )
+                                );
+
+                DeliverableDependency dependency =
+                        new DeliverableDependency();
+
                 dependency.setDeliverable(saved);
                 dependency.setDependsOn(dependsOn);
 
-                // save dependency if repository available
-                if (deliverableDependencyRepository != null) {
-                    deliverableDependencyRepository.save(dependency);
-                }
+                deliverableDependencyRepository.save(dependency);
             }
         }
 
@@ -98,10 +117,28 @@ public class DeliverableService {
         existing.setCost(updated.getCost());
         existing.setCompleted(updated.getCompleted());
 
+        existing.setRagStatus(updated.getRagStatus());
+        existing.setDueDate(updated.getDueDate());
+
+        if (updated.getEngineer() != null) {
+            existing.setEngineer(updated.getEngineer());
+        }
+
         return deliverableRepository.save(existing);
     }
 
     public void delete(Long id) {
+
+        List<DeliverableDependency> dependencies =
+                deliverableDependencyRepository.findAll();
+
+        dependencies.stream()
+                .filter(d ->
+                        d.getDeliverable().getId().equals(id)
+                                || d.getDependsOn().getId().equals(id)
+                )
+                .forEach(deliverableDependencyRepository::delete);
+
         deliverableRepository.deleteById(id);
     }
 }

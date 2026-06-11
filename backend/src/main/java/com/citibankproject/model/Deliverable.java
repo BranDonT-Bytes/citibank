@@ -2,105 +2,129 @@ package com.citibankproject.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
 import java.util.List;
 
 @Entity
 public class Deliverable {
 
-@Id
-@GeneratedValue(strategy = GenerationType.IDENTITY)
-private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-private String title;
-private String description;
-private Double budget;
-private Double cost;
-private Boolean completed;
+    private String title;
 
-@ManyToOne
-private Engineer engineer;
+    @Column(length = 2000)
+    private String description;
 
-@ManyToOne
-private Project project;
+    private Double budget;
 
-@OneToMany(mappedBy = "deliverable")
-@JsonIgnore
-private List<DeliverableDependency> dependencies;
+    private Double cost;
 
-public Deliverable() {
-}
+    private Boolean completed;
 
-public Long getId() {
-    return id;
-}
+    private String ragStatus;
 
-public List<DeliverableDependency> getDependencies() {
-    return dependencies;
-}
+    private String dueDate;
 
-public void setDependencies(List<DeliverableDependency> dependencies) {
-    this.dependencies = dependencies;
-}
+    @ManyToOne
+    private Engineer engineer;
 
-public void setId(Long id) {
-    this.id = id;
-}
+    @ManyToOne
+    private Project project;
 
-public String getTitle() {
-    return title;
-}
+    @OneToMany(mappedBy = "deliverable")
+    @JsonIgnore
+    private List<DeliverableDependency> dependencies;
 
-public void setTitle(String title) {
-    this.title = title;
-}
+    public Deliverable() {
+    }
 
-public String getDescription() {
-    return description;
-}
+    public Long getId() {
+        return id;
+    }
 
-public void setDescription(String description) {
-    this.description = description;
-}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-public Double getBudget() {
-    return budget;
-}
+    public List<DeliverableDependency> getDependencies() {
+        return dependencies;
+    }
 
-public void setBudget(Double budget) {
-    this.budget = budget;
-}
+    public void setDependencies(List<DeliverableDependency> dependencies) {
+        this.dependencies = dependencies;
+    }
 
-public Double getCost() {
-    return cost;
-}
+    public String getTitle() {
+        return title;
+    }
 
-public void setCost(Double cost) {
-    this.cost = cost;
-}
+    public void setTitle(String title) {
+        this.title = title;
+    }
 
-public Boolean getCompleted() {
-    return completed;
-}
+    public String getDescription() {
+        return description;
+    }
 
-public void setCompleted(Boolean completed) {
-    this.completed = completed;
-}
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
-public Engineer getEngineer() {
-    return engineer;
-}
+    public Double getBudget() {
+        return budget;
+    }
 
-public void setEngineer(Engineer engineer) {
-    this.engineer = engineer;
-}
+    public void setBudget(Double budget) {
+        this.budget = budget;
+    }
 
-public Project getProject() {
-    return project;
-}
+    public Double getCost() {
+        return cost;
+    }
 
-public void setProject(Project project) {
-    this.project = project;
-}
+    public void setCost(Double cost) {
+        this.cost = cost;
+    }
 
+    public Boolean getCompleted() {
+        return completed;
+    }
 
+    public void setCompleted(Boolean completed) {
+        this.completed = completed;
+    }
+
+    public String getRagStatus() {
+        return ragStatus;
+    }
+
+    public void setRagStatus(String ragStatus) {
+        this.ragStatus = ragStatus;
+    }
+
+    public String getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(String dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    public Engineer getEngineer() {
+        return engineer;
+    }
+
+    public void setEngineer(Engineer engineer) {
+        this.engineer = engineer;
+    }
+
+    public Project getProject() {
+        return project;
+    }
+
+    public void setProject(Project project) {
+        this.project = project;
+    }
 }

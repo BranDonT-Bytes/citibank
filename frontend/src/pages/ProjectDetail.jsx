@@ -7,8 +7,7 @@ import {
   deleteDeliverable,
   updateDeliverable,
 } from "../api/deliverables.api";
-
-import { getDependencies, deleteDependency } from "../api/dependencies.api";
+import { getDependencies } from "../api/dependencies.api";
 
 import DeliverableForm from "../components/DeliverableForm";
 import DeliverableNode from "../components/DeliverableNode";
@@ -25,22 +24,34 @@ export default function ProjectDetail() {
   const [loading, setLoading] = useState(true);
 
   const fetchAll = useCallback(async () => {
-    const [projRes, delRes] = await Promise.all([
-      getProject(id),
-      getDeliverables(),
-    ]);
+    try {
+      setLoading(true);
 
-    setProject(projRes.data);
-    setAllDeliverables(delRes.data || []);
+      const [projRes, delRes, depRes] = await Promise.all([
+        getProject(id),
+        getDeliverables(),
+        getDependencies(),
+      ]);
 
-    setDeliverables(
-      (delRes.data || []).filter(d => d.project?.id === Number(id))
-    );
+      const projectData = projRes?.data || null;
+      const deliverableData = delRes?.data || [];
 
-    const depRes = await getDependencies();
-    setDependencies(depRes.data || []);
+      setProject(projectData);
+      setAllDeliverables(deliverableData);
 
-    setLoading(false);
+      setDeliverables(
+        deliverableData.filter(
+          (d) => d.project?.id === Number(id)
+        )
+      );
+
+      setDependencies(depRes?.data || []);
+    } catch (error) {
+      console.error("Failed loading project:", error);
+      setProject(null);
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
 
   useEffect(() => {
@@ -48,71 +59,167 @@ export default function ProjectDetail() {
   }, [fetchAll]);
 
   const handleDeleteProject = async () => {
-    if (!window.confirm("Delete project?")) return;
-    await deleteProject(id);
-    navigate("/");
+    if (!window.confirm("Delete this project and all its deliverables?")) {
+      return;
+    }
+
+    try {
+      await deleteProject(id);
+      navigate("/");
+    } catch (error) {
+      console.error(error);
+      alert("Unable to delete project.");
+    }
   };
 
   const handleComplete = async (d) => {
-    await updateDeliverable(d.id, {
-      ...d,
-      completed: true,
-      project: { id: d.project.id },
-      engineer: d.engineer ? { id: d.engineer.id } : null,
-    });
-    fetchAll();
+    try {
+      await updateDeliverable(d.id, {
+        ...d,
+        completed: true,
+        project: d.project ? { id: d.project.id } : null,
+        engineer: d.engineer ? { id: d.engineer.id } : null,
+      });
+
+      fetchAll();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleUpdateRag = async (d, ragStatus) => {
+    try {
+      await updateDeliverable(d.id, {
+        ...d,
+        ragStatus,
+        project: d.project ? { id: d.project.id } : null,
+        engineer: d.engineer ? { id: d.engineer.id } : null,
+      });
+
+      fetchAll();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const handleDeleteDeliverable = async (deliverableId) => {
-    if (!window.confirm("Delete deliverable from project?")) return;
-    await deleteDeliverable(deliverableId);
-    fetchAll();
+    try {
+      await deleteDeliverable(deliverableId);
+      fetchAll();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
-  // ✅ NEW: delete dependency relationship only
-  const handleDeleteDependency = async (depId) => {
-    if (!window.confirm("Remove this dependency link?")) return;
-    await deleteDependency(depId);
-    fetchAll();
-  };
+  if (loading) {
+    return (
+      <p style={{ padding: 20, color: "#64748b" }}>
+        Loading...
+      </p>
+    );
+  }
 
-  const filtered = deliverables.filter(d =>
-    d.title.toLowerCase().includes(search.toLowerCase())
+  if (!project) {
+    return (
+      <div style={{ padding: 20 }}>
+        <Link to="/" style={{ color: "#60a5fa" }}>
+          ← Back
+        </Link>
+
+        <h2 style={{ color: "#ef4444", marginTop: 20 }}>
+          Project not found
+        </h2>
+      </div>
+    );
+  }
+
+  const filtered = deliverables.filter((d) =>
+    (d.title || "")
+      .toLowerCase()
+      .includes(search.toLowerCase())
   );
 
-  if (loading) return <p style={{ padding: 20, color: "#64748b" }}>Loading…</p>;
-  if (!project) return <p style={{ padding: 20, color: "#ef4444" }}>Not found</p>;
+  const plannedBudget = project?.budget ?? 0;
+
+  const usedBudget = deliverables.reduce(
+    (sum, d) => sum + (d.budget || 0),
+    0
+  );
+
+  const remainingBudget = plannedBudget - usedBudget;
 
   return (
     <div style={{ padding: 24, maxWidth: 1000, margin: "0 auto" }}>
-      <Link to="/" style={{ color: "#60a5fa" }}>← Back</Link>
+      <Link to="/" style={{ color: "#60a5fa" }}>
+        ← Back
+      </Link>
 
-      {/* HEADER */}
       <div style={card}>
-        <h1 style={{ color: "#f1f5f9" }}>{project.name}</h1>
-        <p style={{ color: "#94a3b8" }}>{project.description}</p>
+        <h1 style={{ color: "#f1f5f9", margin: "0 0 0.25rem" }}>
+          {project.name}
+        </h1>
 
-        <div style={{ display: "flex", gap: 20 }}>
-          <Info label="Budget" value={formatMoney(project.budget)} />
-          <Info label="Deliverables" value={deliverables.length} />
-          <Info label="Completed" value={deliverables.filter(d => d.completed).length} />
-        </div>
-        <div style={{ display: "flex", gap: 20, marginTop: 10 }}>
-        <Info label="Start Date" value={project.startDate || "Not set"} />
-        <Info label="End Date" value={project.endDate || "Not set"} />
+        <p style={{ color: "#94a3b8", margin: "0 0 1rem" }}>
+          {project.description}
+        </p>
+
+        <div
+          style={{
+            display: "flex",
+            gap: 20,
+            flexWrap: "wrap",
+          }}
+        >
+          <Info
+            label="Budget Usage"
+            value={`${formatMoney(
+              usedBudget
+            )} / ${formatMoney(plannedBudget)}`}
+          />
+
+          <Info
+            label="Remaining"
+            value={formatMoney(remainingBudget)}
+          />
+
+          <Info
+            label="Deliverables"
+            value={deliverables.length}
+          />
+
+          <Info
+            label="Completed"
+            value={
+              deliverables.filter((d) => d.completed).length
+            }
+          />
+
+          <Info
+            label="Start Date"
+            value={project.startDate || "Not set"}
+          />
+
+          <Info
+            label="End Date"
+            value={project.endDate || "Not set"}
+          />
         </div>
 
-        <button onClick={handleDeleteProject} style={dangerBtn}>
+        <button
+          onClick={handleDeleteProject}
+          style={dangerBtn}
+        >
           Delete Project
         </button>
       </div>
 
-      {/* FORM */}
       <div style={{ marginTop: 20 }}>
-        <DeliverableForm projectId={Number(id)} onCreated={fetchAll} />
+        <DeliverableForm
+          projectId={Number(id)}
+          onCreated={fetchAll}
+        />
       </div>
 
-      {/* SEARCH */}
       <div style={{ marginTop: 20 }}>
         <input
           value={search}
@@ -122,9 +229,15 @@ export default function ProjectDetail() {
         />
       </div>
 
-      {/* LIST */}
-      <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 12 }}>
-        {filtered.map(d => (
+      <div
+        style={{
+          marginTop: 16,
+          display: "flex",
+          flexDirection: "column",
+          gap: 12,
+        }}
+      >
+        {filtered.map((d) => (
           <div key={d.id} style={card}>
             <DeliverableNode
               deliverable={d}
@@ -132,32 +245,57 @@ export default function ProjectDetail() {
               allDeliverables={allDeliverables}
               onComplete={handleComplete}
               onDeleteDeliverable={handleDeleteDeliverable}
-              onDeleteDependency={handleDeleteDependency}   // ✅ HERE
+              onUpdateRag={handleUpdateRag}
               onRefresh={fetchAll}
             />
           </div>
         ))}
+
+        {filtered.length === 0 && (
+          <div
+            style={{
+              textAlign: "center",
+              padding: "2rem",
+              color: "#475569",
+            }}
+          >
+            No deliverables yet — add one above.
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-/* HELPERS */
-function formatMoney(value) {
-  if (!value && value !== 0) return "-";
-  return `$${Number(value).toLocaleString()}`;
+function formatMoney(v) {
+  if (v == null) return "—";
+  return `$${Number(v).toLocaleString()}`;
 }
 
 function Info({ label, value }) {
   return (
     <div>
-      <div style={{ color: "#64748b", fontSize: 12 }}>{label}</div>
-      <div style={{ color: "#f1f5f9", fontWeight: 600 }}>{value}</div>
+      <div
+        style={{
+          color: "#64748b",
+          fontSize: 12,
+        }}
+      >
+        {label}
+      </div>
+
+      <div
+        style={{
+          color: "#f1f5f9",
+          fontWeight: 600,
+        }}
+      >
+        {value}
+      </div>
     </div>
   );
 }
 
-/* STYLES */
 const card = {
   background: "#1e293b",
   border: "1px solid #334155",
@@ -166,12 +304,13 @@ const card = {
 };
 
 const dangerBtn = {
-  marginTop: 10,
+  marginTop: 12,
   background: "#7f1d1d",
   color: "#fca5a5",
   border: 0,
   padding: "6px 10px",
   borderRadius: 6,
+  cursor: "pointer",
 };
 
 const searchStyle = {
@@ -181,4 +320,5 @@ const searchStyle = {
   background: "#0f172a",
   border: "1px solid #334155",
   color: "#f1f5f9",
+  boxSizing: "border-box",
 };

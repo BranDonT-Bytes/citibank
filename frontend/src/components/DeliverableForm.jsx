@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { getEngineers } from "../api/engineers.api";
 import { getDeliverables, createDeliverable } from "../api/deliverables.api";
 
+const RATE_PER_EMPLOYEE = 100;
+
 export default function DeliverableForm({ projectId, onCreated }) {
   const [engineers, setEngineers] = useState([]);
   const [allDeliverables, setAllDeliverables] = useState([]);
@@ -10,21 +12,29 @@ export default function DeliverableForm({ projectId, onCreated }) {
   const [form, setForm] = useState({
     title: "",
     description: "",
-    budget: "",
-    cost: "",
     engineerId: "",
-    dueDate: "",
-    dependsOnIds: []
+    dependsOnIds: [],
   });
 
   useEffect(() => {
-    getEngineers().then(r => setEngineers(r.data || []));
-    getDeliverables().then(r => setAllDeliverables(r.data || []));
+    getEngineers().then((r) => setEngineers(r.data || []));
+    getDeliverables().then((r) => setAllDeliverables(r.data || []));
   }, []);
+
+  const selectedEngineer = engineers.find(
+    (e) => String(e.id) === String(form.engineerId)
+  );
+
+  const calculatedBudget =
+    (selectedEngineer?.capacity || 0) * RATE_PER_EMPLOYEE;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm(c => ({ ...c, [name]: value }));
+
+    setForm((c) => ({
+      ...c,
+      [name]: value,
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -32,30 +42,28 @@ export default function DeliverableForm({ projectId, onCreated }) {
 
     await createDeliverable({
       title: form.title.trim(),
-      description: form.description || null,   // ✅ RESTORED
-      budget: form.budget ? Number(form.budget) : null,
-      cost: form.cost ? Number(form.cost) : null,
+      description: form.description || null,
+      budget: calculatedBudget,
+      cost: calculatedBudget,
       projectId: Number(projectId),
-      engineerId: form.engineerId ? Number(form.engineerId) : null,
-      dueDate: form.dueDate || null,
-      dependsOnIds: form.dependsOnIds.map(Number)
+      engineerId: form.engineerId
+        ? Number(form.engineerId)
+        : null,
+      dependsOnIds: form.dependsOnIds.map(Number),
     });
 
     setForm({
       title: "",
       description: "",
-      budget: "",
-      cost: "",
       engineerId: "",
-      dueDate: "",
-      dependsOnIds: []
+      dependsOnIds: [],
     });
 
     setDepSearch("");
     onCreated?.();
   };
 
-  const filteredDeliverables = allDeliverables.filter(d =>
+  const filteredDeliverables = allDeliverables.filter((d) =>
     d.title.toLowerCase().includes(depSearch.toLowerCase())
   );
 
@@ -63,7 +71,6 @@ export default function DeliverableForm({ projectId, onCreated }) {
     <form onSubmit={handleSubmit} style={styles.form}>
       <h3 style={{ color: "#fff" }}>Add Deliverable</h3>
 
-      {/* TITLE */}
       <input
         name="title"
         value={form.title}
@@ -72,7 +79,6 @@ export default function DeliverableForm({ projectId, onCreated }) {
         style={styles.input}
       />
 
-      {/* DESCRIPTION (RESTORED) */}
       <textarea
         name="description"
         value={form.description}
@@ -81,51 +87,33 @@ export default function DeliverableForm({ projectId, onCreated }) {
         style={{ ...styles.input, minHeight: 80 }}
       />
 
-      {/* TEAM + BUDGET */}
-      <div style={styles.row}>
-        <select
-          name="engineerId"
-          value={form.engineerId}
-          onChange={handleChange}
-          style={styles.input}
-        >
-          <option value="">Assign Team Member</option>
-          {engineers.map(e => (
-            <option key={e.id} value={e.id}>
-              {e.name}
-            </option>
-          ))}
-        </select>
+      <select
+        name="engineerId"
+        value={form.engineerId}
+        onChange={handleChange}
+        style={styles.input}
+      >
+        <option value="">Assign Team</option>
 
-        <input
-          name="budget"
-          value={form.budget}
-          onChange={handleChange}
-          placeholder="Budget ($)"
-          style={styles.input}
-        />
+        {engineers.map((e) => (
+          <option key={e.id} value={e.id}>
+            {e.name} ({e.capacity || 0} employees)
+          </option>
+        ))}
+      </select>
+
+      <div
+        style={{
+          background: "#0f172a",
+          border: "1px solid #334155",
+          borderRadius: 8,
+          padding: 12,
+          color: "#f1f5f9",
+        }}
+      >
+        Team Cost: ${calculatedBudget.toLocaleString()}
       </div>
 
-      {/* HOURS + DUE DATE */}
-      <div style={styles.row}>
-        <input
-          name="cost"
-          value={form.cost}
-          onChange={handleChange}
-          placeholder="Hours"
-          style={styles.input}
-        />
-
-        <input
-          type="date"
-          name="dueDate"
-          value={form.dueDate}
-          onChange={handleChange}
-          style={styles.input}
-        />
-      </div>
-
-      {/* SEARCH (MUST BE ABOVE LIST) */}
       <input
         value={depSearch}
         onChange={(e) => setDepSearch(e.target.value)}
@@ -133,19 +121,20 @@ export default function DeliverableForm({ projectId, onCreated }) {
         style={styles.input}
       />
 
-      {/* DEPENDENCIES */}
       <select
         multiple
         value={form.dependsOnIds}
         onChange={(e) =>
-          setForm(c => ({
+          setForm((c) => ({
             ...c,
-            dependsOnIds: Array.from(e.target.selectedOptions).map(o => o.value)
+            dependsOnIds: Array.from(
+              e.target.selectedOptions
+            ).map((o) => o.value),
           }))
         }
         style={{ ...styles.input, height: 140 }}
       >
-        {filteredDeliverables.map(d => (
+        {filteredDeliverables.map((d) => (
           <option key={d.id} value={d.id}>
             {d.title}
           </option>
@@ -166,12 +155,7 @@ const styles = {
     borderRadius: 12,
     display: "flex",
     flexDirection: "column",
-    gap: "10px"
-  },
-  row: {
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: "10px"
+    gap: 10,
   },
   input: {
     width: "100%",
@@ -179,13 +163,13 @@ const styles = {
     borderRadius: 8,
     background: "#0f172a",
     border: "1px solid #334155",
-    color: "#fff"
+    color: "#fff",
   },
   button: {
     background: "#2563eb",
     color: "#fff",
     padding: 10,
     borderRadius: 8,
-    border: 0
-  }
+    border: 0,
+  },
 };
